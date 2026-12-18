@@ -1,0 +1,7 @@
+{
+  "confluence_page_id": "mock-002",
+  "space_key": "REQ",
+  "title": "Bulk CSV Export of Inventory Adjustments",
+  "url": "https://example.atlassian.net/wiki/spaces/REQ/pages/100002/Bulk+CSV+Export+of+Inventory+Adjustments",
+  "body_storage_html": "<h1>Bulk CSV Export of Inventory Adjustments</h1><p>Warehouse managers currently have no way to export a history of manual inventory adjustments (stock corrections, damage write-offs, recounts) for a given date range. Finance needs this data monthly for reconciliation and currently requests a manual database pull from engineering.</p><p>We want an authenticated warehouse manager to select a date range and SKU filter on the Inventory Adjustments screen and download a CSV containing adjustment date, SKU, quantity delta, reason code, and the user who made the adjustment.</p><p>Exports over 50,000 rows should be generated asynchronously and emailed as a download link rather than blocking the browser request.</p>"
+}

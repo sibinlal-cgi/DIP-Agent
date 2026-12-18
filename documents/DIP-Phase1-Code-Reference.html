@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DIP Phase 1 — Code-Level Technical Reference</title>
+<style>
+  :root {
+    --ink: #10162b;
+    --paper: #f3f4fa;
+    --surface: #ffffff;
+    --surface-2: #eef0f9;
+    --border: #dfe2ee;
+    --muted: #5c6488;
+    --accent: #4f46e5;
+    --accent-ink: #ffffff;
+    --accent-soft: #eceafd;
+    --success: #15803d;
+    --success-soft: #e9f7ee;
+    --warning: #a15c07;
+    --warning-soft: #fdf3e3;
+    --warning-border: #f0dcae;
+    --danger: #b91c1c;
+    --danger-soft: #fdecec;
+    --danger-border: #f2c6c6;
+    --code-bg: #eef0f9;
+    --code-ink: #383f68;
+    --panel-bg: #161b2e;
+    --panel-ink: #dfe3f7;
+    --panel-muted: #7d84ab;
+    --panel-border: #2a3153;
+    --panel-accent: #9c93ff;
+    --shadow: 0 1px 2px rgba(16, 22, 43, 0.04), 0 8px 24px -12px rgba(16, 22, 43, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e7e9f7;
+      --paper: #0c0f1e;
+      --surface: #131829;
+      --surface-2: #171d33;
+      --border: #262e4b;
+      --muted: #9aa2c9;
+      --accent: #8b85f4;
+      --accent-ink: #0c0f1e;
+      --accent-soft: #1c2140;
+      --success: #4ade80;
+      --success-soft: #10231a;
+      --warning: #f2b04e;
+      --warning-soft: #241c0d;
+      --warning-border: #4a3512;
+      --danger: #f87171;
+      --danger-soft: #2a1414;
+      --danger-border: #4a1f1f;
+      --code-bg: #171d33;
+      --code-ink: #c7cbec;
+      --panel-bg: #0a0e1c;
+      --panel-ink: #dfe3f7;
+      --panel-muted: #6b7299;
+      --panel-border: #232a49;
+      --panel-accent: #a79cff;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -14px rgba(0, 0, 0, 0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e7e9f7; --paper: #0c0f1e; --surface: #131829; --surface-2: #171d33;
+    --border: #262e4b; --muted: #9aa2c9; --accent: #8b85f4; --accent-ink: #0c0f1e;
+    --accent-soft: #1c2140; --success: #4ade80; --success-soft: #10231a;
+    --warning: #f2b04e; --warning-soft: #241c0d; --warning-border: #4a3512;
+    --danger: #f87171; --danger-soft: #2a1414; --danger-border: #4a1f1f;
+    --code-bg: #171d33; --code-ink: #c7cbec; --panel-bg: #0a0e1c; --panel-ink: #dfe3f7;
+    --panel-muted: #6b7299; --panel-border: #232a49; --panel-accent: #a79cff;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -14px rgba(0,0,0,0.6);
+  }
+  :root[data-theme="light"] {
+    --ink: #10162b; --paper: #f3f4fa; --surface: #ffffff; --surface-2: #eef0f9;
+    --border: #dfe2ee; --muted: #5c6488; --accent: #4f46e5; --accent-ink: #ffffff;
+    --accent-soft: #eceafd; --success: #15803d; --success-soft: #e9f7ee;
+    --warning: #a15c07; --warning-soft: #fdf3e3; --warning-border: #f0dcae;
+    --danger: #b91c1c; --danger-soft: #fdecec; --danger-border: #f2c6c6;
+    --code-bg: #eef0f9; --code-ink: #383f68; --panel-bg: #161b2e; --panel-ink: #dfe3f7;
+    --panel-muted: #7d84ab; --panel-border: #2a3153; --panel-accent: #9c93ff;
+    --shadow: 0 1px 2px rgba(16,22,43,0.04), 0 8px 24px -12px rgba(16,22,43,0.12);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
+  .mono { font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  /* ---- Header ---- */
+  .doc-header { display: flex; flex-direction: column; gap: 1.2rem; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+  }
+  .eyebrow .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  h1.serif {
+    font-weight: 600; font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.4rem);
+    line-height: 1.14; margin: 0; text-wrap: balance; letter-spacing: -0.01em;
+  }
+  .subtitle { font-size: 1.02rem; color: var(--muted); margin: 0.4rem 0 0; max-width: 66ch; }
+
+  .toc {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.4rem 1.2rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.2rem; box-shadow: var(--shadow);
+  }
+  .toc a { font-size: 0.86rem; color: var(--ink); text-decoration: none; display: flex; gap: 0.5rem; }
+  .toc a:hover { color: var(--accent); }
+  .toc a .n { color: var(--accent); font-family: ui-monospace, monospace; font-size: 0.78rem; flex-shrink: 0; }
+
+  /* ---- Sections ---- */
+  section { display: flex; flex-direction: column; gap: 1.1rem; scroll-margin-top: 1.5rem; }
+  .section-head { display: flex; align-items: baseline; gap: 0.7rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+  .section-num { font-size: 0.8rem; color: var(--accent); font-weight: 700; }
+  h2.serif { font-size: 1.35rem; font-weight: 600; margin: 0; text-wrap: balance; }
+  h3 { font-size: 0.98rem; font-weight: 700; margin: 1rem 0 0; }
+  p { margin: 0; max-width: 70ch; }
+  p + p { margin-top: 0.7rem; }
+  ul.plain, ol.plain { margin: 0; padding-left: 1.2rem; max-width: 68ch; }
+  ul.plain li, ol.plain li { margin-bottom: 0.35rem; }
+
+  code, .inline-code {
+    font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    font-size: 0.87em; background: var(--code-bg); color: var(--code-ink);
+    padding: 0.1em 0.38em; border-radius: 4px; white-space: nowrap;
+  }
+
+  /* ---- Code panel ---- */
+  .code-panel {
+    background: var(--panel-bg); color: var(--panel-ink);
+    border: 1px solid var(--panel-border); border-radius: 10px;
+    overflow: hidden; box-shadow: var(--shadow);
+  }
+  .code-panel .code-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--panel-border);
+    font-size: 0.76rem; color: var(--panel-muted);
+  }
+  .code-panel .code-head .file { color: var(--panel-accent); font-weight: 600; }
+  .code-panel pre {
+    margin: 0; padding: 0.9rem 1.1rem; overflow-x: auto;
+    font-size: 0.82rem; line-height: 1.6;
+  }
+  .code-panel .cmt { color: var(--panel-muted); }
+
+  /* ---- File tree ---- */
+  .tree-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); overflow-x: auto; }
+  .tree-panel pre { margin: 0; padding: 1.1rem 1.3rem; font-size: 0.83rem; line-height: 1.65; }
+  .tree-panel .path { color: var(--ink); }
+  .tree-panel .note { color: var(--muted); }
+  .tree-panel .dir { color: var(--accent); font-weight: 600; }
+
+  /* ---- Callouts ---- */
+  .callout {
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    background: var(--accent-soft); border-radius: 8px; padding: 0.85rem 1.05rem;
+    font-size: 0.92rem; max-width: 70ch;
+  }
+  .callout strong { display: block; margin-bottom: 0.25rem; }
+  .callout.bug { border-left-color: var(--danger); background: var(--danger-soft); border-color: var(--danger-border); }
+  .callout.fix { border-left-color: var(--success); background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 30%, var(--border)); }
+
+  /* ---- Tables ---- */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.87rem; background: var(--surface); }
+  th, td { text-align: left; padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); font-weight: 700; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* ---- Bug/fix pair ---- */
+  .incident { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+
+  /* ---- FAQ ---- */
+  .faq { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); background: var(--surface); }
+  details.qa { border-bottom: 1px solid var(--border); }
+  details.qa:last-child { border-bottom: none; }
+  details.qa summary {
+    cursor: pointer; padding: 0.85rem 1.1rem; font-weight: 600; font-size: 0.93rem;
+    list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  }
+  details.qa summary::-webkit-details-marker { display: none; }
+  details.qa summary::after {
+    content: "+"; font-family: ui-monospace, monospace; color: var(--accent); font-size: 1.1rem;
+    flex-shrink: 0; transition: transform 0.15s ease;
+  }
+  details.qa[open] summary::after { transform: rotate(45deg); }
+  details.qa .answer { padding: 0 1.1rem 1rem; font-size: 0.9rem; color: var(--muted); max-width: 66ch; }
+  details.qa .answer .cite { display: block; margin-top: 0.5rem; }
+
+  .pointer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+  .pointer-list li { font-size: 0.86rem; }
+
+  footer.sans {
+    border-top: 1px solid var(--border); padding-top: 1.2rem; font-size: 0.82rem; color: var(--muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <div class="eyebrow"><span class="dot"></span> Domain Intelligence Platform &nbsp;·&nbsp; Phase 1 &nbsp;·&nbsp; Code-Level Reference</div>
+    <div>
+      <h1 class="serif">Requirement Simplifier — Technical Reference</h1>
+      <p class="subtitle">What's actually implemented, file by file — for fielding "how does X work" and "why did you do Y" questions in the demo. Companion to <span class="inline-code">DIP-Phase1-Technical-Demo.html</span>, which covers architecture and the demo script; this one goes one level deeper, into real code.</p>
+    </div>
+
+    <nav class="toc">
+      <a href="#repo-map"><span class="n">§1</span> Repository map</a>
+      <a href="#llm-abstraction"><span class="n">§2</span> LLM provider abstraction</a>
+      <a href="#pipeline"><span class="n">§3</span> Generation pipeline internals</a>
+      <a href="#validation"><span class="n">§4</span> Structured-output validation</a>
+      <a href="#confluence"><span class="n">§5</span> Confluence integration</a>
+      <a href="#jira"><span class="n">§6</span> Jira integration &amp; idempotency</a>
+      <a href="#data-model"><span class="n">§7</span> Data model &amp; versioning</a>
+      <a href="#frontend"><span class="n">§8</span> Frontend implementation</a>
+      <a href="#config"><span class="n">§9</span> Configuration &amp; tiering</a>
+      <a href="#bugs"><span class="n">§10</span> Bugs hit &amp; fixed today</a>
+      <a href="#tests"><span class="n">§11</span> Test coverage</a>
+      <a href="#faq"><span class="n">§12</span> Anticipated Q&amp;A</a>
+    </nav>
+  </header>
+
+  <section id="repo-map">
+    <div class="section-head"><span class="section-num mono">§1</span><h2 class="serif">Repository map</h2></div>
+    <p>Two apps, one FastAPI backend and one Angular frontend, no monorepo tooling — just two directories.</p>
+    <div class="tree-panel mono">
+<pre><span class="dir">backend/app/</span>
+├── main.py                  <span class="note"># FastAPI app, CORS, router registration</span>
+├── config.py                <span class="note"># Settings (pydantic-settings) + confluence_mode/jira_mode</span>
+├── dependencies.py          <span class="note"># FastAPI DI: DbDep, LLMProviderDep, ConfluenceClientDep, JiraClientDep</span>
+├── db.py                    <span class="note"># SQLAlchemy engine/session</span>
+├── <span class="dir">routers/</span>
+│   ├── pages.py             <span class="note"># POST /pages/fetch, GET /pages/search, GET /pages/{id}/artifacts</span>
+│   ├── artifacts.py         <span class="note"># generate, generate/stream (SSE), GET/PUT /artifacts/{id}</span>
+│   └── jira.py               <span class="note"># POST /artifacts/{id}/push-to-jira</span>
+├── <span class="dir">services/</span>
+│   ├── confluence_service.py <span class="note"># fetch_and_persist_page, search_pages</span>
+│   ├── generation_service.py <span class="note"># the 5-stage pipeline (see §3)</span>
+│   └── jira_service.py       <span class="note"># push_artifact_to_jira, single/separate modes</span>
+├── <span class="dir">integrations/</span>
+│   ├── <span class="dir">llm/</span>       <span class="note"># base.py (ABC), factory.py, mock/anthropic/gemini providers</span>
+│   ├── <span class="dir">confluence/</span> <span class="note"># base.py, hybrid.py, mock.py, real.py</span>
+│   └── <span class="dir">jira/</span>      <span class="note"># base.py, factory.py, mock.py, real.py</span>
+├── <span class="dir">schemas/</span>       <span class="note"># artifact_content.py, workflow.py, page.py, jira_dto.py, artifact_dto.py</span>
+├── <span class="dir">models/</span>        <span class="note"># SQLAlchemy: page.py, artifact.py, jira_link.py</span>
+├── <span class="dir">core/</span>          <span class="note"># exceptions.py, idempotency.py</span>
+└── <span class="dir">text/</span>          <span class="note"># html_cleaner.py</span>
+
+<span class="dir">frontend/src/app/</span>
+├── <span class="dir">core/services/</span>  <span class="note"># artifact.service.ts (incl. SSE), page.service.ts, jira.service.ts</span>
+├── <span class="dir">core/models/</span>    <span class="note"># TS mirrors of the backend Pydantic schemas</span>
+└── <span class="dir">features/</span>
+    ├── workspace/            <span class="note"># top-level page: orchestrates fetch → generate → edit → push</span>
+    ├── page-picker/          <span class="note"># Confluence ID entry / search</span>
+    ├── result-view/          <span class="note"># tabbed artifact display</span>
+    ├── edit-before-push/     <span class="note"># inline story editor</span>
+    ├── push-to-jira/         <span class="note"># mode choice + confirm + result</span>
+    └── diagram/               <span class="note"># custom SVG/CSS box-and-arrow renderer</span>
+</pre>
+    </div>
+  </section>
+
+  <section id="llm-abstraction">
+    <div class="section-head"><span class="section-num mono">§2</span><h2 class="serif">LLM provider abstraction</h2></div>
+    <p>Business logic never touches an SDK directly. Everything goes through one abstract interface — five methods, each returning a validated Pydantic model:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/integrations/llm/base.py</span><span>ABC</span></div>
+      <pre class="mono">class LLMProvider(ABC):
+    @abstractmethod
+    async def generate_summary(self, page_text: str) -&gt; PlainSummary: ...
+    @abstractmethod
+    async def generate_user_stories(self, page_text: str, summary: PlainSummary) -&gt; UserStoriesResult: ...
+    @abstractmethod
+    async def generate_acceptance_criteria(self, page_text: str, summary: PlainSummary,
+                                            user_stories: list[UserStory]) -&gt; AcceptanceCriteriaResult: ...
+    @abstractmethod
+    async def generate_test_scenarios(self, page_text: str,
+                                       acceptance_criteria: list[AcceptanceCriterion]) -&gt; TestScenariosResult: ...
+    @abstractmethod
+    async def generate_workflow(self, page_text: str, user_stories: list[UserStory]) -&gt; WorkflowDiagram: ...</pre>
+    </div>
+    <p>Provider selection is a factory keyed off <code>Settings.llm_provider</code> — nothing upstream branches on which provider is active:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/integrations/llm/factory.py</span></div>
+      <pre class="mono">def get_llm_provider(settings: Settings | None = None) -&gt; LLMProvider:
+    settings = settings or get_settings()
+    if settings.llm_provider == "anthropic":
+        return AnthropicLLMProvider(settings.anthropic_api_key)
+    if settings.llm_provider == "gemini":
+        return GeminiLLMProvider(settings.google_api_key)
+    return _mock_provider()  <span class="cmt"># lru_cache'd — one shared instance</span></pre>
+    </div>
+
+    <h3>How each provider enforces structured output</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Provider</th><th>Mechanism</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Anthropic</strong></td><td>Forced tool-use</td><td><code>tool_choice={"type":"tool","name":...}</code> + <code>"strict": True</code> on the tool's <code>input_schema</code> — Claude can only respond by calling that one tool with schema-conformant input. Haiku for summary, Sonnet for the other four.</td></tr>
+          <tr><td><strong>Gemini</strong></td><td>JSON response schema</td><td><code>response_mime_type="application/json"</code> + <code>response_json_schema=Model.model_json_schema()</code>. All five stages currently run on <code>gemini-2.5-flash</code> (see §9 for the tiering table).</td></tr>
+          <tr><td><strong>Mock</strong></td><td>Static fixtures</td><td>Deterministic, schema-valid canned responses — same Pydantic models, zero network calls. Used for offline dev and in CI-style test runs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Both real providers funnel their raw SDK response through <code>Model.model_validate(...)</code> before it ever leaves the provider class — a malformed or incomplete response fails right there as a Pydantic <code>ValidationError</code>, not somewhere downstream.</p>
+  </section>
+
+  <section id="pipeline">
+    <div class="section-head"><span class="section-num mono">§3</span><h2 class="serif">Generation pipeline internals</h2></div>
+    <p><code>generate_artifacts_stream</code> in <code>generation_service.py</code> is an async generator — each <code>yield</code> is one completed, already-persisted stage:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/services/generation_service.py</span><span>excerpt</span></div>
+      <pre class="mono">summary = await llm.generate_summary(page.cleaned_text)
+yield StageEvent("summary", _persist(db, page, generation_id, ArtifactType.SUMMARY, ...))
+
+stories_result = await llm.generate_user_stories(page.cleaned_text, summary)
+yield StageEvent("user_story", _persist(db, page, generation_id, ArtifactType.USER_STORY, ...))
+
+<span class="cmt"># From here, two branches run concurrently via asyncio.create_task + a shared queue:</span>
+<span class="cmt">#   1. acceptance_criteria -&gt; test_scenarios  (sequential chain, AC feeds TS)</span>
+<span class="cmt">#   2. workflow_diagram                       (only needs user_stories)</span>
+ac_ts_task = asyncio.create_task(_acceptance_criteria_then_test_scenarios())
+workflow_task = asyncio.create_task(_workflow())
+
+for _ in range(3):
+    item = await events.get()
+    if isinstance(item, StageGenerationError):
+        raise item          <span class="cmt"># cancels both tasks in the finally block below</span>
+    yield item</pre>
+    </div>
+    <p>Two details worth knowing cold:</p>
+    <ul class="plain">
+      <li><strong>Persist-as-you-go, not persist-at-the-end.</strong> Every stage commits to Postgres the moment it completes, before the next stage even starts. If stage 3 fails, stages 1–2 are already durable — that's why a failed generation still leaves populated tabs instead of an all-or-nothing wipe.</li>
+      <li><strong>The workflow branch opens its own DB session</strong> (<code>SessionLocal()</code>, not the request-scoped one) because a SQLAlchemy <code>Session</code> isn't safe to share across concurrently-running coroutines. It's closed in a <code>finally</code>.</li>
+      <li><strong>Cancellation on failure:</strong> if either branch raises, the outer generator's <code>finally</code> cancels whichever task is still running via <code>task.cancel()</code>, so a failed acceptance-criteria call doesn't leave an orphaned workflow-diagram call still burning tokens in the background.</li>
+    </ul>
+    <p>Versioning is a simple max-plus-one query, not a separate counter column:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/services/generation_service.py</span><span>_next_version</span></div>
+      <pre class="mono">def _next_version(db: Session, page_id: uuid.UUID, artifact_type: ArtifactType) -&gt; int:
+    latest = (db.query(Artifact).filter_by(page_id=page_id, type=artifact_type)
+                .order_by(Artifact.version.desc()).first())
+    return (latest.version + 1) if latest else 1</pre>
+    </div>
+  </section>
+
+  <section id="validation">
+    <div class="section-head"><span class="section-num mono">§4</span><h2 class="serif">Structured-output validation</h2></div>
+    <p>Every artifact model sets <code>model_config = ConfigDict(extra="forbid")</code> — an LLM response with an unexpected field is rejected, not silently accepted. Beyond shape, two custom validators catch the specific failure mode where the model invents a cross-reference:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/schemas/artifact_content.py</span></div>
+      <pre class="mono">def validate_acceptance_criteria_fks(result: AcceptanceCriteriaResult, valid_story_ids: set[str]) -&gt; None:
+    for ac in result.acceptance_criteria:
+        if ac.story_id not in valid_story_ids:
+            raise ValueError(f"acceptance criterion {ac.id!r} references unknown story {ac.story_id!r}")</pre>
+    </div>
+    <p><code>validate_test_scenario_fks</code> mirrors this for <code>acceptance_criterion_id</code>. The workflow diagram gets the equivalent check built into the model itself, as a Pydantic <code>model_validator</code>:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/schemas/workflow.py</span></div>
+      <pre class="mono">@model_validator(mode="after")
+def validate_graph(self) -&gt; "WorkflowDiagram":
+    ids = {step.id for step in self.steps}
+    for step in self.steps:
+        for nxt in step.next:
+            if nxt not in ids:
+                raise ValueError(f"step {step.id!r} references unknown next-step {nxt!r}")
+    return self</pre>
+    </div>
+    <p>A failure here raises inside the generation pipeline (§3), becomes a <code>StageGenerationError</code>, and surfaces to the UI as a stage-error — the artifact is never persisted half-broken.</p>
+  </section>
+
+  <section id="confluence">
+    <div class="section-head"><span class="section-num mono">§5</span><h2 class="serif">Confluence integration</h2></div>
+    <p>Read-only: fetch by page ID (storage-format XHTML) and CQL search. Auth is Basic (email + API token) via <code>atlassian-python-api</code>, wrapped in <code>anyio.to_thread.run_sync</code> since that library is synchronous:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/integrations/confluence/real.py</span></div>
+      <pre class="mono">self._client = Confluence(url=settings.confluence_base_url, username=settings.confluence_email,
+                           password=settings.confluence_api_token, cloud=True)
+<span class="cmt"># password= is actually the API token — Atlassian Cloud auth, not the account password</span>
+
+page = await anyio.to_thread.run_sync(
+    lambda: self._client.get_page_by_id(page_id, expand="body.storage,space"))</pre>
+    </div>
+    <p><strong>Mock-first dispatch:</strong> when real credentials are configured, requests still don't go straight to the real client — a <code>HybridConfluenceClient</code> checks the built-in mock fixtures first (<code>mock-001</code>, <code>mock-002</code>) and only falls through to the real API for anything else. One running backend can demo a canned page and a live Confluence page side by side, no restart:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/integrations/confluence/hybrid.py</span></div>
+      <pre class="mono">async def get_page(self, page_id: str) -&gt; RawConfluencePage:
+    if self._mock.has_page(page_id):
+        return await self._mock.get_page(page_id)
+    return await self._real.get_page(page_id)</pre>
+    </div>
+    <p>Cleanup strips Confluence's macro markup before anything reaches an LLM — <code>html_cleaner.py</code> removes structured-macro/image/link/emoticon tags via BeautifulSoup, then converts the remaining storage-format XHTML to plain text with <code>html2text</code>:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/text/html_cleaner.py</span></div>
+      <pre class="mono">_MACRO_TAGS = ["ac:structured-macro", "ac:image", "ac:link", "ac:emoticon"]
+
+soup = BeautifulSoup(storage_html, "html.parser")
+for tag in soup.find_all(_MACRO_TAGS):
+    tag.decompose()
+return html2text.HTML2Text().handle(str(soup)).strip()</pre>
+    </div>
+  </section>
+
+  <section id="jira">
+    <div class="section-head"><span class="section-num mono">§6</span><h2 class="serif">Jira integration &amp; idempotency</h2></div>
+    <p>Push supports two modes — one issue per story, or every story bundled into one issue — chosen per push, not per project:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mode</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td><code>separate</code></td><td>One Jira issue per user story; each story's acceptance criteria are folded into that issue's description</td></tr>
+          <tr><td><code>single</code></td><td>One issue total, all stories numbered in the description, tracked under a synthetic <code>story_id = "__ALL__"</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Idempotency isn't a flag or a check-then-act — it's a real unique constraint doing the work, with the race condition handled explicitly:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/core/idempotency.py</span></div>
+      <pre class="mono">def try_insert_jira_link(db: Session, link: JiraLink) -&gt; JiraLink:
+    db.add(link)
+    try:
+        db.commit()
+    except IntegrityError:            <span class="cmt"># another request already inserted this pair</span>
+        db.rollback()
+        existing = get_existing_jira_link(db, link.artifact_id, link.story_id)
+        if existing is None:
+            raise
+        return existing                <span class="cmt"># return the row that won the race, don't error</span>
+    db.refresh(link)
+    return link</pre>
+    </div>
+    <p>The unique index is on <code>(artifact_id, story_id)</code> in <code>jira_links</code> — so two near-simultaneous "Push to Jira" clicks (double-click, flaky network retry) can race at the DB level but can never both succeed at creating a ticket.</p>
+  </section>
+
+  <section id="data-model">
+    <div class="section-head"><span class="section-num mono">§7</span><h2 class="serif">Data model &amp; versioning</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Table</th><th>Notable columns</th></tr></thead>
+        <tbody>
+          <tr><td><code>pages</code></td><td><code>confluence_page_id</code> (unique, indexed), <code>cleaned_text</code> (Text), <code>last_fetched_at</code></td></tr>
+          <tr><td><code>artifacts</code></td><td><code>page_id</code> FK, <code>generation_id</code> (groups one pipeline run), <code>type</code> (Postgres enum), <code>content</code> (JSONB), <code>version</code> (int), <code>generated_by</code> (e.g. <code>gemini:gemini-2.5-flash</code> or <code>edited-from:&lt;id&gt;</code>)</td></tr>
+          <tr><td><code>jira_links</code></td><td><code>artifact_id</code> FK, <code>story_id</code>, <code>jira_issue_key</code>/<code>url</code>, unique index on <code>(artifact_id, story_id)</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Edits never mutate a row.</strong> <code>PUT /artifacts/{id}</code> reads the original, computes <code>latest.version + 1</code>, and inserts a brand-new row with <code>generated_by="edited-from:&lt;original id&gt;"</code> — full generation history (model output vs. human edit) is queryable, nothing is overwritten in place. <code>GET /pages/{id}/artifacts</code> always resolves to the highest-version row per type.</p>
+  </section>
+
+  <section id="frontend">
+    <div class="section-head"><span class="section-num mono">§8</span><h2 class="serif">Frontend implementation</h2></div>
+    <p>No NgRx, no external state library — plain Angular <code>signal()</code>/<code>computed()</code>, standalone components, <code>OnPush</code> everywhere. The whole workspace's state lives in a handful of signals on <code>WorkspaceComponent</code>.</p>
+    <p>The SSE consumption is hand-rolled: the browser's native <code>EventSource</code> wrapped in an RxJS <code>Observable</code> so the rest of the app just subscribes like any other HTTP call:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">core/services/artifact.service.ts</span></div>
+      <pre class="mono">generateStream(pageId: string): Observable&lt;ArtifactStageEvent&gt; {
+  return new Observable&lt;ArtifactStageEvent&gt;((subscriber) =&gt; {
+    const source = new EventSource(`${this.baseUrl}/generate/stream?page_id=${pageId}`);
+    source.addEventListener('stage', (evt) =&gt; subscriber.next(JSON.parse(evt.data)));
+    source.addEventListener('done', () =&gt; { subscriber.complete(); source.close(); });
+    source.addEventListener('stage-error', (evt) =&gt; {
+      subscriber.error(new Error(JSON.parse(evt.data).message)); source.close();
+    });
+    return () =&gt; source.close();   <span class="cmt">// teardown on unsubscribe</span>
+  });
+}</pre>
+    </div>
+    <p><code>ResultTabsComponent</code> derives every tab's content with <code>computed()</code> off one <code>artifacts</code> input — no manual sync logic, no <code>ngOnChanges</code>:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">features/result-view/result-tabs.component.ts</span></div>
+      <pre class="mono">private byType(type: ArtifactType): ArtifactRead | undefined {
+  return this.artifacts().find((a) =&gt; a.type === type);
+}
+readonly summary = computed(() =&gt; this.byType('SUMMARY')?.content as PlainSummaryContent | undefined);
+readonly acceptanceCriteria = computed(
+  () =&gt; (this.byType('ACCEPTANCE_CRITERIA')?.content as AcceptanceCriteriaContent | undefined)
+          ?.acceptance_criteria ?? []
+);</pre>
+    </div>
+    <p>Push-to-Jira is its own small state machine local to <code>PushToJiraComponent</code> — <code>pendingMode → loading → results | error</code>, entirely signal-driven, no shared store needed since nothing outside that component cares about intermediate push state, only the final result (emitted via <code>output()</code>).</p>
+  </section>
+
+  <section id="config">
+    <div class="section-head"><span class="section-num mono">§9</span><h2 class="serif">Configuration &amp; model tiering</h2></div>
+    <p><code>confluence_mode</code>/<code>jira_mode</code> aren't set directly — they're computed from whether the relevant credentials are all present, which is what lets the same code path serve mock and real without an explicit switch:</p>
+    <div class="code-panel">
+      <div class="code-head"><span class="file">app/config.py</span></div>
+      <pre class="mono">@property
+def confluence_mode(self) -&gt; Literal["mock", "real"]:
+    return "real" if (self.confluence_base_url and self.confluence_email
+                       and self.confluence_api_token) else "mock"</pre>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Provider</th><th>Simple tier (summary)</th><th>Complex tier (stories, AC, TS, workflow)</th></tr></thead>
+        <tbody>
+          <tr><td>Anthropic</td><td><code>claude-haiku-4-5</code></td><td><code>claude-sonnet-5</code></td></tr>
+          <tr><td>Gemini</td><td><code>gemini-2.5-flash</code></td><td><code>gemini-2.5-flash</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>User-story count isn't a fixed "generate 5 stories" prompt — it scales with document size (<code>app/integrations/llm/scaling.py</code>): roughly one story per 150 words, clamped to 8–30 total, with a ±4 band communicated to the model as a range rather than an exact number.</p>
+  </section>
+
+  <section id="bugs">
+    <div class="section-head"><span class="section-num mono">§10</span><h2 class="serif">Bugs hit &amp; fixed today</h2></div>
+    <p>Both surfaced during real integration testing, not code review — worth knowing cold since they're the most likely "what went wrong along the way" question.</p>
+
+    <div class="incident">
+      <div class="callout bug">
+        <strong>Bug 1 — Gemini rejected every multi-object schema</strong>
+        <code>response_schema=</code> (Gemini's OpenAPI-style schema field) has no <code>$ref</code>/<code>$defs</code> support. Every artifact except the flat <code>PlainSummary</code> wraps a nested model, so its Pydantic-generated JSON schema always contains <code>$defs</code>/<code>$ref</code> — the SDK raised a local <code>ValidationError</code> before any network call was even made. Summary always worked; every stage after it failed immediately.
+      </div>
+      <div class="callout fix">
+        <strong>Fix</strong>
+        Switched to <code>response_json_schema=Model.model_json_schema()</code> — google-genai's dedicated field for schemas containing <code>$ref</code>/<code>$defs</code>. <code>app/integrations/llm/gemini_schema.py</code> (which stripped <code>additionalProperties</code> for the old field) became unused and was deleted along with its test.
+      </div>
+    </div>
+
+    <div class="incident">
+      <div class="callout bug">
+        <strong>Bug 2 — new Confluence/Jira credentials silently didn't take effect</strong>
+        <code>get_settings()</code> is <code>@lru_cache</code>d — correct for avoiding repeated <code>.env</code> re-parsing per-request, but it means a <em>running</em> backend process keeps the credentials it started with for its entire lifetime. After editing <code>.env</code> to point at a different Atlassian account, the already-running <code>uvicorn</code> process was still authenticating against the old one, and fetching a page that only existed on the new site failed.
+      </div>
+      <div class="callout fix">
+        <strong>Fix</strong>
+        Not a code fix — a process restart. There's no cache-busting mechanism today, so credential/config changes to a running instance require restarting the server. Worth knowing if a "why didn't my config change work" question comes up live.
+      </div>
+    </div>
+  </section>
+
+  <section id="tests">
+    <div class="section-head"><span class="section-num mono">§11</span><h2 class="serif">Test coverage</h2></div>
+    <p>24 unit tests, all passing, no network/DB required — everything runs against pure functions or the mock provider:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th>Covers</th></tr></thead>
+        <tbody>
+          <tr><td><code>test_html_cleaner.py</code></td><td>Macro-stripping and XHTML→text conversion</td></tr>
+          <tr><td><code>test_jira_issue_text.py</code></td><td>Issue summary/description formatting, both push modes</td></tr>
+          <tr><td><code>test_mock_jira_idempotency.py</code></td><td>Duplicate-push behavior against the mock Jira client</td></tr>
+          <tr><td><code>test_mock_llm_provider.py</code></td><td>Mock provider returns schema-valid fixtures for all 5 stages</td></tr>
+          <tr><td><code>test_scaling.py</code></td><td><code>story_count_target</code> word-count scaling and clamping</td></tr>
+          <tr><td><code>test_workflow_schema_validation.py</code></td><td><code>WorkflowDiagram</code>'s next-step reference validator</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="section-head"><span class="section-num mono">§12</span><h2 class="serif">Anticipated Q&amp;A</h2></div>
+    <div class="faq">
+      <details class="qa">
+        <summary>What happens if the LLM returns malformed or incomplete JSON?</summary>
+        <div class="answer">Pydantic validation fails inside the provider class (<code>Model.model_validate(...)</code>), before the bad data ever reaches the pipeline. That stage raises <code>StageGenerationError</code>; earlier stages stay persisted and visible, later stages don't run.
+        <span class="cite inline-code">generation_service.py — StageGenerationError</span></div>
+      </details>
+      <details class="qa">
+        <summary>How do you prevent duplicate Jira tickets on a retry?</summary>
+        <div class="answer">A unique DB constraint on <code>(artifact_id, story_id)</code> in <code>jira_links</code>, not an application-level check-then-insert. A racing duplicate insert hits <code>IntegrityError</code> and the code returns the row that won instead of erroring.
+        <span class="cite inline-code">app/core/idempotency.py — try_insert_jira_link</span></div>
+      </details>
+      <details class="qa">
+        <summary>Why do acceptance criteria / test scenarios / workflow run concurrently instead of in sequence?</summary>
+        <div class="answer">The workflow diagram only depends on the user stories — not on acceptance criteria or test scenarios — so it doesn't need to wait behind that chain. Both branches run as separate <code>asyncio</code> tasks fed into a shared queue.
+        <span class="cite inline-code">generation_service.py — generate_artifacts_stream</span></div>
+      </details>
+      <details class="qa">
+        <summary>How do you switch between Gemini, Claude, and mock?</summary>
+        <div class="answer">One env var, <code>LLM_PROVIDER</code>. A factory function returns the matching <code>LLMProvider</code> implementation; nothing else in the codebase branches on which provider is active.
+        <span class="cite inline-code">app/integrations/llm/factory.py</span></div>
+      </details>
+      <details class="qa">
+        <summary>What stops the LLM from inventing a story ID or acceptance-criterion ID that doesn't exist?</summary>
+        <div class="answer">Explicit cross-reference validation after generation — <code>validate_acceptance_criteria_fks</code> / <code>validate_test_scenario_fks</code> check every reference against the real ID set from the prior stage and raise if anything doesn't match.
+        <span class="cite inline-code">app/schemas/artifact_content.py</span></div>
+      </details>
+      <details class="qa">
+        <summary>What auth does Confluence/Jira use, and why email + token instead of just a token?</summary>
+        <div class="answer">Atlassian Cloud REST API auth is HTTP Basic with email + API token, not a bearer token and never the account password. Both clients pass the token as the Basic Auth "password" field via <code>atlassian-python-api</code>.
+        <span class="cite inline-code">app/integrations/confluence/real.py, app/integrations/jira/real.py</span></div>
+      </details>
+      <details class="qa">
+        <summary>Is artifact generation blocking, or does the UI update incrementally?</summary>
+        <div class="answer">Incremental — the UI calls <code>GET /artifacts/generate/stream</code>, a Server-Sent-Events endpoint backed by the same async-generator pipeline. Each tab fills in the moment its stage's SSE event arrives, not all at once at the end. A blocking <code>POST /artifacts/generate</code> also exists for callers that don't need progressive updates.
+        <span class="cite inline-code">app/routers/artifacts.py</span></div>
+      </details>
+      <details class="qa">
+        <summary>What happens on a transient Gemini/Claude error mid-pipeline (rate limit, 503)?</summary>
+        <div class="answer">Retried automatically — up to 3 attempts, exponential backoff — but only for 429/5xx. Validation or schema errors are treated as non-retryable and fail immediately, since retrying identical bad input wouldn't fix it.
+        <span class="cite inline-code">gemini_provider.py — _is_transient / _retry_on_rate_limit</span></div>
+      </details>
+      <details class="qa">
+        <summary>What happens if I edit a generated user story before pushing to Jira?</summary>
+        <div class="answer">The edit is saved as a new artifact version (<code>PUT /artifacts/{id}</code>), never overwriting the original — full history of model output vs. human edit is preserved. The push then uses whichever version is latest.
+        <span class="cite inline-code">app/routers/artifacts.py — update_artifact</span></div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="sans">
+    <span>Domain Intelligence Platform · Phase 1</span>
+    <span>Code reference generated 2026‑07‑28</span>
+  </footer>
+
+</div>
+</body>
+</html>

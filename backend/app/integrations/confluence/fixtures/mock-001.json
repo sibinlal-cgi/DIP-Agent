@@ -1,0 +1,7 @@
+{
+  "confluence_page_id": "mock-001",
+  "space_key": "REQ",
+  "title": "Customer Shipping Address Self-Service Update",
+  "url": "https://example.atlassian.net/wiki/spaces/REQ/pages/100001/Customer+Shipping+Address+Self-Service+Update",
+  "body_storage_html": "<h1>Customer Shipping Address Self-Service Update</h1><p>Currently, customers must call support to change the shipping address on an existing order before it ships. This creates support load and delays order fulfillment.</p><p>We want customers to be able to update the shipping address themselves from their account order-history page, as long as the order has not yet entered the 'packed' fulfillment state. Once an order is packed, the address must remain locked to avoid misrouted shipments.</p><p>The system should validate the new address against our carrier's address-validation API before accepting it, and should notify the warehouse system of the change so the shipping label is regenerated.</p><p>If the address update fails validation, the customer should see a clear error and the original address should remain unchanged.</p>"
+}
